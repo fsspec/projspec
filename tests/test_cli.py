@@ -46,6 +46,23 @@ open(str(time.time()), "w").close()
     assert len(os.listdir(path)) == 5
 
 
+def test_clean(tmpdir, capsys):
+    path = str(tmpdir)
+    with open(path + "/pyproject.toml", "w") as f:
+        f.write(
+            '[build-system]\nrequires = ["hatchling"]\n\n[project]\nname = "mylib"\n'
+        )
+    os.mkdir(path + "/dist")
+    for qname in ("wheel", "python_library.wheel"):
+        open(path + "/dist/mylib-0.1-py3-none-any.whl", "w").close()
+        main(["clean", qname, path], standalone_mode=False)
+        assert "Cleaned: Wheel" in capsys.readouterr().out
+        assert os.listdir(path + "/dist") == []
+
+    with pytest.raises(ValueError):
+        main(["clean", "not_an_artifact", path], standalone_mode=False)
+
+
 @pytest.fixture
 def temp_conf_dir(tmpdir):
     os.environ["PROJSPEC_CONFIG_DIR"] = str(tmpdir)

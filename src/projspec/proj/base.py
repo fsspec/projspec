@@ -711,6 +711,22 @@ class Project:
             will use the first artifact found of the given type - so include them to be more
             explicit.
         """
+        art = self._find_artifact(qname)
+        art.make(**kwargs)
+        return art
+
+    def clean(self, qname: str):
+        """Clean (remove or stop) an artifact of the given type
+
+        qname: str
+            Same format as for ``make()``: [<spec>.]<artifact-type>[.<name>]
+        """
+        art = self._find_artifact(qname)
+        art.clean()
+        return art
+
+    def _find_artifact(self, qname: str):
+        """Look up an artifact by qualified name, see ``make()``"""
         if "." not in qname:
             spec, artifact, name = None, qname, None
         else:
@@ -729,7 +745,6 @@ class Project:
                 art = art[name[0]]
             else:
                 art = next(iter(art.values()))
-        art.make(**kwargs)
         return art
 
     def add_to_library(self, path=DEFAULT):
@@ -825,9 +840,8 @@ class ProjectSpec:
 
     def clean(self) -> None:
         """Remove any artifacts and runtimes produced by this project"""
-        for artgroup in self.artifacts.values():
-            for art in artgroup.values():
-                art.clean(True)
+        for art in flatten(self.artifacts):
+            art.clean()
 
     @classmethod
     def __init_subclass__(cls, **kwargs):

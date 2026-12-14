@@ -73,7 +73,14 @@ To execute an action on a project, one might do something like
    >>> proj.uv.artifacts.wheel.make()
 
 which will use ``uv`` to create a wheel artifact in dist/ , and the status of
-``proj.uv.artifacts.wheel`` will change from "clean" to "done".
+``proj.uv.artifacts.wheel`` will change from "clean" to "done". Calling
+``.clean()`` on the artifact, or ``proj.clean("uv.wheel")``, removes it again.
+The same actions are available from the command line:
+
+.. code-block::
+
+   $ projspec make uv.wheel
+   $ projspec clean uv.wheel
 
 Notebook GUI
 ------------
