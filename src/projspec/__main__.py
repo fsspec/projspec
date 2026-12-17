@@ -66,6 +66,45 @@ def make(artifact, path, storage_options, types, xtypes, wait):
         print("Finished with code:", art.proc.returncode)
 
 
+@main.command("clean")
+@click.argument("artifact", type=str)
+@click.argument("path", default=".", type=str)
+@click.option(
+    "--storage_options",
+    default="",
+    help="storage options dict for the given URL, as JSON",
+)
+@click.option(
+    "--types",
+    default="ALL",
+    help='Type names to scan for (comma-separated list in camel or snake case); defaults to "ALL"',
+)
+@click.option(
+    "--xtypes",
+    default="NONE",
+    help="List of spec types to ignore (comma-separated list in camel or snake case)",
+)
+def clean(artifact, path, storage_options, types, xtypes):
+    """Clean the given artifact in the project at the given path.
+
+    This removes the output of file-type artifacts (e.g., built wheels), or
+    tears down what the artifact created, depending on the artifact type.
+
+    artifact: str , of the form [<spec>.]<artifact-type>[.<name>]
+
+    path: str, path to the project directory, defaults to "."
+    """
+    if types in {"ALL", ""}:
+        types = None
+    else:
+        types = types.split(",")
+    proj = projspec.Project(
+        path, storage_options=storage_options, types=types, xtypes=xtypes
+    )
+    art = proj.clean(artifact)
+    print("Cleaned:", art)
+
+
 @main.command()
 def version():
     """Show version and quit"""

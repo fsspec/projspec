@@ -265,3 +265,36 @@ def test_walk_depth_counts_directories_without_specs(tmp_path):
     assert not proj.children
     proj = projspec.Project(str(tmp_path), walk=2)
     assert list(proj.children) == ["empty/a"]
+
+
+def _library_with_wheel(path):
+    (path / "pyproject.toml").write_text(
+        '[build-system]\nrequires = ["hatchling"]\n\n[project]\nname = "mylib"\n'
+    )
+    (path / "dist").mkdir()
+    (path / "dist" / "mylib-0.1-py3-none-any.whl").write_bytes(b"")
+
+
+def test_project_clean(tmp_path):
+    _library_with_wheel(tmp_path)
+    proj = projspec.Project(str(tmp_path))
+    assert proj.python_library.artifacts.wheel.state == "done"
+    art = proj.clean("python_library.wheel")
+    assert art is proj.python_library.artifacts.wheel
+    assert art.state == "clean"
+    assert not list((tmp_path / "dist").iterdir())
+
+    with pytest.raises(ValueError):
+        proj.clean("not_an_artifact")
+
+
+def test_spec_clean(tmp_path):
+    # artifacts may be given directly (wheel) or grouped by name (process)
+    _library_with_wheel(tmp_path)
+    (tmp_path / "__init__.py").write_text("")
+    (tmp_path / "__main__.py").write_text("")
+    proj = projspec.Project(str(tmp_path))
+    assert "process" in proj.python_code.artifacts
+    proj.python_code.clean()
+    proj.python_library.clean()
+    assert not list((tmp_path / "dist").iterdir())
